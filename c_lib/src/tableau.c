@@ -601,12 +601,18 @@ void tableau_rowsum(tableau_t* tab, const size_t ctrl, const size_t targ)
 static inline
 void __inline_tableau_rowsum_offset(tableau_t* tab, const size_t ctrl, const size_t targ, const size_t offset)
 {
-    const size_t offset_bytes = (offset / 256) * 8; 
+    const size_t offset_bytes = ((offset / 8) / ROWSUM_STRIDE) * ROWSUM_STRIDE;
 
     tableau_slice* slice_ctrl_x = (tableau_slice*)((void*)(tab->slices_x[ctrl]) + offset_bytes); 
     tableau_slice* slice_ctrl_z = (tableau_slice*)((void*)(tab->slices_z[ctrl]) + offset_bytes); 
     tableau_slice* slice_targ_x = (tableau_slice*)((void*)(tab->slices_x[targ]) + offset_bytes); 
     tableau_slice* slice_targ_z = (tableau_slice*)((void*)(tab->slices_z[targ]) + offset_bytes); 
+
+    simd_rowsum_xor_z(
+        offset_bytes,
+        tab->slices_z[ctrl],
+        tab->slices_z[targ]
+    );
 
     int8_t phase = simd_rowsum_cnf(
         tab->slice_len - offset_bytes,

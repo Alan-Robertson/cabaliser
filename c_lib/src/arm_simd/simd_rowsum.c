@@ -778,3 +778,31 @@ int8_t simd_rowsum_cnf(
 
     return ((total + 2) % 4) - 2;
 }
+
+
+void simd_rowsum_xor_z(
+    const size_t n_bytes,
+    void* restrict ctrl_z,
+    void* restrict targ_z
+)
+{
+    for (size_t i = 0; i < n_bytes; i += ROWSUM_STRIDE)
+    {
+        uint8x16_t v_ctrl_z = vld1q_u8(
+            ctrl_z + i
+        );
+
+        uint8x16_t v_targ_z = vld1q_u8(
+            targ_z + i
+        );
+
+        // Perform XOR operations
+        vst1q_u8(
+            targ_z + i,
+            veorq_u8(
+                v_ctrl_z,
+                v_targ_z
+            )
+        );
+    }
+}

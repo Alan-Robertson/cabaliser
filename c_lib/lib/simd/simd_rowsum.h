@@ -117,4 +117,10 @@ int8_t simd_rowsum_cnf(
 );
 
 
+void simd_rowsum_xor_z(
+    const size_t n_bytes,
+    void* restrict ctrl_z,
+    void* restrict targ_z
+);
+
 #endif

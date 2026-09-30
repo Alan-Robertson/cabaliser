@@ -201,7 +201,7 @@ void __widget_decompose(widget_t* wid)
 
     // The previous loop zeros the phases, this loop just does it faster
     // Effective action of a Z gate
-    for (size_t i = 0; i < wid->tableau->slice_len; i += CHUNK_STRIDE)
+    for (size_t i = 0; i < wid->tableau->slice_len / 8; i += CHUNK_STRIDE)
     {
         wid->tableau->phases[i] = 0; 
     }
